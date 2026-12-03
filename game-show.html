@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星光欢乐擂台赛 — 儿童之夜互动大屏</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --bg-panel: #1e293b;
+    --bg-card: #334155;
+    --gold: #fbbf24;
+    --gold-bright: #fde047;
+    --green: #22c55e;
+    --blue: #38bdf8;
+    --purple: #a855f7;
+    --red: #f43f5e;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 70%);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 顶部导航栏 */
+  header {
+    background: rgba(15, 23, 42, 0.92);
+    border-bottom: 2px solid rgba(251, 191, 36, 0.35);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 10;
+  }
+  .brand {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tab-btn {
+    background: var(--bg-panel);
+    color: var(--muted);
+    border: 1px solid #475569;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { background: #334155; color: #fff; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #f59e0b, #eab308);
+    color: #0f172a;
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+  }
+  .top-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .bell-btn {
+    background: linear-gradient(135deg, #ec4899, #f43f5e);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 3px 10px rgba(244, 63, 94, 0.4);
+  }
+  .bell-btn:hover { transform: scale(1.04); }
+  .util-btn {
+    background: #334155;
+    color: var(--muted);
+    border: 1px solid #475569;
+    padding: 7px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+  }
+
+  /* 主舞台区域 */
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    animation: fadeIn 0.22s ease-out;
+  }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 页面 1：欢迎与热身 */
+  .welcome-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .panel-card {
+    background: rgba(30, 41, 59, 0.88);
+    border: 2px solid #475569;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+  .panel-card h2 {
+    font-size: 1.75rem;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .rule-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(15, 23, 42, 0.65);
+    padding: 14px 16px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    font-size: 1.18rem;
+    line-height: 1.45;
+    border-left: 5px solid var(--gold);
+  }
+  .rule-icon { font-size: 2rem; }
+  .icebreaker-box {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .icebreaker-prompt {
+    background: linear-gradient(135deg, #1e3a8a, #312e81);
+    border: 2px solid var(--blue);
+    border-radius: 18px;
+    padding: 32px 22px;
+    font-size: 1.95rem;
+    font-weight: 800;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.4;
+    margin: 14px 0;
+  }
+
+  /* 页面 2：趣味问答墙 */
+  .board-header-note {
+    text-align: center;
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+    color: var(--muted);
+  }
+  .badge-jr {
+    background: #16a34a;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 0.88rem;
+  }
+  .badge-sr {
+    background: #ca8a04;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 0.88rem;
+  }
+  .jeopardy-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .cat-header {
+    background: linear-gradient(135deg, #312e81, #1e1b4b);
+    border: 2px solid #6366f1;
+    border-radius: 14px;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #e0e7ff;
+  }
+  .q-tile {
+    background: linear-gradient(145deg, #1e3a8a, #1d4ed8);
+    border: 2px solid #60a5fa;
+    border-radius: 14px;
+    padding: 18px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.14s, box-shadow 0.14s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .q-tile:hover:not(.used) {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.4);
+  }
+  .q-tile .pts {
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+  }
+  .q-tile.used {
+    background: #1e293b;
+    border-color: #334155;
+    opacity: 0.38;
+    cursor: default;
+  }
+  .q-tile.used .pts { color: #64748b; text-decoration: line-through; }
+
+  /* 页面 3：表情包猜猜乐 */
+  .emoji-stage {
+    text-align: center;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .emoji-card {
+    background: rgba(30, 41, 59, 0.92);
+    border: 3px solid var(--purple);
+    border-radius: 24px;
+    padding: 32px;
+    margin: 14px 0;
+    box-shadow: 0 12px 35px rgba(168, 85, 247, 0.25);
+  }
+  .emoji-display {
+    font-size: 5rem;
+    letter-spacing: 12px;
+    margin: 22px 0;
+    line-height: 1.2;
+  }
+  .emoji-cat {
+    display: inline-block;
+    background: #581c87;
+    color: #f3e8ff;
+    padding: 6px 18px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+  .answer-box {
+    margin-top: 18px;
+    padding: 16px 24px;
+    border-radius: 16px;
+    background: rgba(34, 197, 94, 0.18);
+    border: 2px solid var(--green);
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: #86efac;
+    display: none;
+  }
+  .answer-box.visible { display: block; }
+
+  /* 页面 4：一分钟挑战赛 */
+  .challenge-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .challenge-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .ch-pill {
+    background: #334155;
+    color: #e2e8f0;
+    border: 2px solid #475569;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: inherit;
+  }
+  .ch-pill.active {
+    background: var(--blue);
+    color: #0f172a;
+    border-color: #bae6fd;
+  }
+  .ch-step {
+    background: rgba(15, 23, 42, 0.65);
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-top: 10px;
+    font-size: 1.18rem;
+    line-height: 1.48;
+    border-left: 4px solid var(--blue);
+  }
+  .timer-panel {
+    text-align: center;
+    background: rgba(15, 23, 42, 0.85);
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    padding: 28px 20px;
+  }
+  .big-clock {
+    font-size: 6.5rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-bright);
+    line-height: 1;
+    margin: 14px 0 20px;
+    text-shadow: 0 0 25px rgba(251, 191, 36, 0.4);
+  }
+  .big-clock.urgent {
+    color: var(--red);
+    animation: pulse 0.5s infinite alternate;
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+  }
+
+  /* 按钮样式 */
+  .action-btn {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 1.12rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin: 4px;
+    font-family: inherit;
+    transition: transform 0.12s;
+  }
+  .action-btn:hover { transform: scale(1.04); }
+  .action-btn.secondary { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+  .action-btn.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+  .action-btn.danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+  /* 快捷加分栏 */
+  .quick-award {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #475569;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .award-chip {
+    background: #1e293b;
+    border: 2px solid var(--gold);
+    color: var(--gold-bright);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+  .award-chip:hover { background: var(--gold); color: #0f172a; }
+
+  /* 底部常驻计分板 */
+  footer.scoreboard {
+    background: rgba(15, 23, 42, 0.96);
+    border-top: 2px solid rgba(251, 191, 36, 0.4);
+    padding: 10px 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    z-index: 10;
+  }
+  .team-box {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border: 2px solid #475569;
+    border-radius: 14px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .team-box.t0 { border-top: 4px solid #fbbf24; }
+  .team-box.t1 { border-top: 4px solid #38bdf8; }
+  .team-box.t2 { border-top: 4px solid #4ade80; }
+  .team-box.t3 { border-top: 4px solid #f472b6; }
+  .team-info { text-align: left; }
+  .team-name {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    cursor: pointer;
+    border-bottom: 1px dashed transparent;
+  }
+  .team-name:hover { border-bottom-color: #94a3b8; }
+  .team-score {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+    line-height: 1.05;
+  }
+  .score-btns {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .s-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid #64748b;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .s-btn.plus { background: #15803d; border-color: #22c55e; }
+  .s-btn.kind { background: #7e22ce; border-color: #a855f7; }
+  .s-btn:hover { filter: brightness(1.18); }
+
+  /* 题目弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    max-width: 920px;
+    width: 100%;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+  }
+  .modal-q {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.4;
+    margin: 22px 0;
+  }
+  .hint-options {
+    display: none;
+    gap: 12px;
+    justify-content: center;
+    margin: 18px 0;
+    flex-wrap: wrap;
+  }
+  .hint-options.visible { display: flex; }
+  .opt-pill {
+    background: #312e81;
+    border: 2px solid #818cf8;
+    padding: 12px 22px;
+    border-radius: 14px;
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+
+  /* 控场木头人遮罩 */
+  .freeze-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 116, 144, 0.95);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+  }
+  .freeze-overlay.open { display: flex; }
+  .freeze-overlay h1 { font-size: 5rem; margin-bottom: 12px; }
+  .freeze-overlay p { font-size: 2.1rem; font-weight: 700; color: #e0f2fe; }
+
+  /* 终极领奖台 */
+  .podium-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .podium-card {
+    background: rgba(30, 41, 59, 0.9);
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 24px 16px;
+    text-align: center;
+  }
+  .podium-rank { font-size: 3.2rem; }
+  .spirit-badge {
+    display: inline-block;
+    margin-top: 12px;
+    background: #312e81;
+    border: 1px solid #818cf8;
+    color: #e0e7ff;
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⭐ 星光欢乐擂台赛</div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="showScreen('welcome', this)">1. 欢迎与热身</button>
+    <button class="tab-btn" onclick="showScreen('trivia', this)">2. 趣味问答墙</button>
+    <button class="tab-btn" onclick="showScreen('emoji', this)">3. 表情猜猜乐</button>
+    <button class="tab-btn" onclick="showScreen('challenges', this)">4. 一分钟挑战</button>
+    <button class="tab-btn" onclick="showScreen('draw', this)">5. 你画我猜</button>
+    <button class="tab-btn" onclick="showScreen('finale', this)">6. 荣耀颁奖礼</button>
+  </nav>
+  <div class="top-controls">
+    <button class="bell-btn" onclick="triggerFreeze()" title="快捷键：按键盘 B 键">🔔 叮咚定身铃</button>
+    <button class="util-btn" id="muteBtn" onclick="toggleMute()">🔊 音效：开</button>
+    <button class="util-btn" onclick="resetAll()">↺ 重置本场</button>
+  </div>
+</header>
+
+<main>
+  <!-- 页面 1：欢迎与破冰 -->
+  <section id="screen-welcome" class="screen active">
+    <div class="welcome-grid">
+      <div class="panel-card">
+        <h2>🌟 今晚三大黄金规则</h2>
+        <div class="rule-item">
+          <span class="rule-icon">👑</span>
+          <div><strong>小队长带头帮（10–12岁）：</strong>主动照顾 6–8 岁的弟弟妹妹，确保每轮人人有份参与！<em>（表现好奖励 +50 友爱分💜！）</em></div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-icon">🙆</span>
+          <div><strong>双手抱头来抢答：</strong>不许直接大喊答案——先把双手放到头顶，等主持人点名再作答！</div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-icon">⛄</span>
+          <div><strong>雪人木头人：</strong>一听到<strong>“叮咚定身铃”</strong>，3秒钟内像小雪人一样安静定住，眼睛看前方！</div>
+        </div>
+      </div>
+
+      <div class="panel-card icebreaker-box">
+        <h2>⚡ 热身游戏：“如果你……就请站起来！”</h2>
+        <div id="icebreakerText" class="icebreaker-prompt">
+          如果你今晚准备好要开心玩耍，请站起来挥挥手！🙌
+        </div>
+        <div>
+          <button class="action-btn secondary" onclick="prevIcebreaker()">◀ 上一题</button>
+          <button class="action-btn" onclick="nextIcebreaker()">下一题 ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页面 2：趣味问答墙 -->
+  <section id="screen-trivia" class="screen">
+    <div class="board-header-note">
+      <span class="badge-jr">100 &amp; 200 分 = 低年级专场（由 6–8 岁弟弟妹妹作答，小队长可小声提示！）</span>
+      &nbsp;&nbsp;
+      <span class="badge-sr">300 &amp; 400 分 = 高年级 / 全队挑战（9–12 岁大显身手！）</span>
+    </div>
+    <div id="jeopardyGrid" class="jeopardy-grid"></div>
+  </section>
+
+  <!-- 页面 3：表情猜猜乐 -->
+  <section id="screen-emoji" class="screen">
+    <div class="emoji-stage">
+      <h2 style="font-size:1.8rem; color:var(--gold);">🕵️ 看表情猜圣经故事 &amp; 圣诞名曲（<span id="emojiIndexLabel">1 / 10</span>）</h2>
+      <div class="emoji-card">
+        <span id="emojiCat" class="emoji-cat">圣经故事</span>
+        <div id="emojiIcons" class="emoji-display">🚢 🌧️ 🦁 🦁 🌈</div>
+        <div id="emojiAnswer" class="answer-box">挪亚方舟！</div>
+        <div style="margin-top:16px;">
+          <button class="action-btn secondary" onclick="prevEmoji()">◀ 上一题</button>
+          <button class="action-btn warn" onclick="revealEmoji()">👀 揭晓答案</button>
+          <button class="action-btn secondary" onclick="nextEmoji()">下一题 ▶</button>
+        </div>
+        <div class="quick-award" id="emojiAwardRow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页面 4：一分钟挑战 -->
+  <section id="screen-challenges" class="screen">
+    <div class="challenge-selector" id="challengePills"></div>
+    <div class="challenge-layout">
+      <div class="panel-card">
+        <h2 id="chTitle">🏆 挑战一：伯利恒高塔（叠杯子）</h2>
+        <p id="chSub" style="color:#93c5fd; font-weight:700; font-size:1.1rem; margin-bottom:10px;">每组派 1 名低年级（6–8岁）+ 1 名高年级（9–12岁）搭档上台！</p>
+        <div id="chSteps"></div>
+        <div class="quick-award" id="chAwardRow"></div>
+      </div>
+
+      <div class="timer-panel">
+        <div style="font-size:1.2rem; font-weight:700; color:var(--muted);">倒计时秒表</div>
+        <div id="chClock" class="big-clock">60</div>
+        <div>
+          <button class="action-btn" onclick="startTimer('ch', 60)">▶ 开始 60秒</button>
+          <button class="action-btn warn" onclick="pauseTimer('ch')">⏸ 暂停</button>
+          <button class="action-btn danger" onclick="resetTimer('ch', 60)">↺ 重置</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页面 5：你画我猜 & 默剧 -->
+  <section id="screen-draw" class="screen">
+    <div class="challenge-layout">
+      <div class="panel-card">
+        <h2>🎨 第三关：白板你画我猜 &amp; 爆笑默剧！</h2>
+        <div class="ch-step"><strong>上半场 — 闪电你画我猜（12分钟）：</strong>小画家从纸杯抽签，在白板上画出来——<strong>不许写汉字、字母或数字，也不许说话！</strong></div>
+        <div class="ch-step"><strong>下半场 — 无声默剧王（13分钟）：</strong>只能用动作和表情演出来，嘴巴绝对不能发出声音！</div>
+        <div class="ch-step" style="border-left-color:var(--gold);">
+          <strong>主持人备用随机题库</strong> <em>（如果纸条抽完了，可只让台上小演员偷看笔记本屏幕！）</em>
+          <div style="margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button class="util-btn" onclick="generateBackupWord('jr')">🎲 抽低年级词（6–8岁）</button>
+            <button class="util-btn" onclick="generateBackupWord('sr')">🎲 抽高年级词（9–12岁）</button>
+            <button class="util-btn" onclick="hideBackupWord()">🙈 隐藏词语</button>
+            <span id="backupWordSpot" style="font-weight:800; color:var(--gold-bright); font-size:1.18rem;"></span>
+          </div>
+        </div>
+        <div class="quick-award" id="drawAwardRow"></div>
+      </div>
+
+      <div class="timer-panel">
+        <div style="font-size:1.2rem; font-weight:700; color:var(--muted);">本轮倒计时</div>
+        <div id="drawClock" class="big-clock">60</div>
+        <div>
+          <button class="action-btn" onclick="startTimer('draw', 60)">▶ 60秒</button>
+          <button class="action-btn secondary" onclick="startTimer('draw', 45)">▶ 45秒</button>
+          <button class="action-btn warn" onclick="pauseTimer('draw')">⏸ 暂停</button>
+          <button class="action-btn danger" onclick="resetTimer('draw', 60)">↺ 重置</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页面 6：荣耀颁奖礼 -->
+  <section id="screen-finale" class="screen">
+    <div style="text-align:center;">
+      <h2 style="font-size:2.5rem; color:var(--gold-bright);">🏆 荣耀总决赛 &amp; 团队风采颁奖礼！ 🎉</h2>
+      <p style="font-size:1.2rem; color:var(--muted); margin-top:6px;">今晚每一队都超级棒！接下来：请回座位领取《星光趣味闯关单》边玩边等爸爸妈妈！</p>
+      <div style="margin-top:12px;">
+        <button class="action-btn warn" onclick="celebrateFinale()">🎺 奏响胜利号角 &amp; 刷新排名！</button>
+      </div>
+      <div id="podiumGrid" class="podium-grid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 底部常驻计分板 -->
+<footer class="scoreboard" id="scoreboard"></footer>
+
+<!-- 趣味问答题弹窗 -->
+<div class="modal-backdrop" id="qModal">
+  <div class="modal-card">
+    <div id="modalMeta" style="margin-bottom:8px;"></div>
+    <div id="modalQuestion" class="modal-q">题目内容</div>
+    <div id="modalHints" class="hint-options"></div>
+    <div id="modalAnswer" class="answer-box">答案</div>
+
+    <div style="margin-top:20px;">
+      <button class="action-btn secondary" id="hintBtn" onclick="showModalHints()">💡 显示 3 个提示选项</button>
+      <button class="action-btn warn" onclick="showModalAnswer()">✅ 揭晓答案</button>
+      <button class="action-btn danger" onclick="closeModal()">✖ 关闭</button>
+    </div>
+
+    <div class="quick-award" id="modalAwardRow"></div>
+  </div>
+</div>
+
+<!-- 叮咚定身铃遮罩 -->
+<div class="freeze-overlay" id="freezeOverlay" onclick="closeFreeze()">
+  <h1>❄️ ⛄ ❄️</h1>
+  <h2 style="font-size:3.6rem; color:#fff; margin-bottom:12px;">雪人木头人 · 定住啦！</h2>
+  <p>放下手里的东西、小嘴闭上、眼睛看前面！（点击屏幕任意处继续游戏）</p>
+</div>
+
+<script>
+  // --- 状态与本地自动保存 ---
+  const STORAGE_KEY = 'starlight_gameshow_zh_v1';
+  const defaultState = {
+    teams: [
+      { name: '⭐ 伯利恒之星队', score: 0 },
+      { name: '🦁 勇敢小雄狮队', score: 0 },
+      { name: '⛵ 挪亚方舟号', score: 0 },
+      { name: '🎺 喜乐小天使队', score: 0 }
+    ],
+    usedQuestions: {},
+    muted: false
+  };
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultState));
+    } catch (e) {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  // --- 100% 离线网页合成音效 ---
+  let audioCtx = null;
+  function getAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playTone(freqs, dur = 0.12, type = 'triangle') {
+    if (state.muted) return;
+    try {
+      const ctx = getAudio();
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = f;
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * dur);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx + 1) * dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * dur);
+        osc.stop(ctx.currentTime + (idx + 1) * dur);
+      });
+    } catch (e) {}
+  }
+  const sfx = {
+    point: () => playTone([523, 659, 784], 0.09, 'triangle'),
+    reveal: () => playTone([440, 554, 659, 880], 0.1, 'sine'),
+    tick: () => playTone([880], 0.05, 'sine'),
+    buzzer: () => playTone([220, 185, 146], 0.25, 'sawtooth'),
+    chime: () => playTone([587, 740, 880, 1174], 0.14, 'sine'),
+    fanfare: () => playTone([523, 523, 523, 659, 784, 1046], 0.15, 'triangle')
+  };
+
+  function toggleMute() {
+    state.muted = !state.muted;
+    document.getElementById('muteBtn').textContent = state.muted ? '🔇 音效：静音' : '🔊 音效：开';
+    saveState();
+  }
+
+  // --- 页面切换 ---
+  function showScreen(id, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (id === 'finale') renderFinale();
+  }
+
+  // --- 破冰热身题 ---
+  const icebreakers = [
+    "如果你今晚准备好要开心玩耍，请站起来挥挥手！🙌",
+    "如果你最喜欢吃巧克力味或草莓味的冰淇淋，请站起来！🍦",
+    "如果你家里养过小狗、小猫、小鱼或小乌龟，请站起来！🐶🐢",
+    "如果你的生日在冬天（11月、12月、1月或2月），请站起来！❄️🎂",
+    "如果你能单脚站立保持 3 秒钟不倒，请站起来试试看！🦩",
+    "如果你能做出一个“但以理狮子坑里的小狮子”表情（不许大叫哦），请站起来！🦁",
+    "请跟同桌每一位伙伴击个掌（High-Five），然后用最快速度坐端正！⚡"
+  ];
+  let iceIdx = 0;
+  function nextIcebreaker() {
+    iceIdx = (iceIdx + 1) % icebreakers.length;
+    document.getElementById('icebreakerText').textContent = icebreakers[iceIdx];
+    sfx.point();
+  }
+  function prevIcebreaker() {
+    iceIdx = (iceIdx - 1 + icebreakers.length) % icebreakers.length;
+    document.getElementById('icebreakerText').textContent = icebreakers[iceIdx];
+  }
+
+  // --- 底部计分板 ---
+  function renderScoreboard() {
+    const sb = document.getElementById('scoreboard');
+    sb.innerHTML = state.teams.map((t, i) => `
+      <div class="team-box t${i}">
+        <div class="team-info">
+          <div class="team-name" onclick="renameTeam(${i})" title="点击可修改队名">${t.name}</div>
+          <div class="team-score">${t.score}</div>
+        </div>
+        <div class="score-btns">
+          <button class="s-btn kind" onclick="addScore(${i}, 50)" title="友爱互助 / 守秩序奖励">+50💜</button>
+          <button class="s-btn plus" onclick="addScore(${i}, 100)">+100</button>
+          <button class="s-btn" onclick="addScore(${i}, -50)">-50</button>
+        </div>
+      </div>
+    `).join('');
+    renderQuickAwardBars();
+  }
+  function addScore(teamIdx, delta) {
+    state.teams[teamIdx].score = Math.max(0, state.teams[teamIdx].score + delta);
+    saveState();
+    renderScoreboard();
+    if (delta > 0) sfx.point();
+  }
+  function renameTeam(i) {
+    const next = prompt('请输入新的队伍名称：', state.teams[i].name);
+    if (next && next.trim()) {
+      state.teams[i].name = next.trim();
+      saveState();
+      renderScoreboard();
+    }
+  }
+  function renderQuickAwardBars() {
+    const makeRow = (pts) => `<span style="color:var(--muted);font-weight:700;">一键加 +${pts} 分：</span>` +
+      state.teams.map((t, i) => `<button class="award-chip" onclick="addScore(${i}, ${pts})">${t.name}</button>`).join('');
+    document.getElementById('emojiAwardRow').innerHTML = makeRow(150);
+    document.getElementById('chAwardRow').innerHTML = makeRow(200);
+    document.getElementById('drawAwardRow').innerHTML = makeRow(150);
+  }
+
+  // --- 趣味问答题库（16题分层） ---
+  const categories = ["🎄 圣诞乐翻天", "📖 圣经小英雄", "🐾 奇妙大自然", "🧩 脑筋急转弯"];
+  const questions = [
+    // 第1行：100分（低年级 6-8岁）
+    [
+      { pts: 100, tier: 'jr', q: "夜空中出现了什么闪亮的东西，引导东方博士找到小耶稣？", opts: ["大月亮", "明亮的星星", "彩虹"], a: "⭐ 一颗明亮的星星！" },
+      { pts: 100, tier: 'jr', q: "大洪水来之前，是谁听神的话造了一艘巨大的方舟，救了一家人和成双成对的动物？", opts: ["挪亚", "摩西", "约拿"], a: "🚢 挪亚！" },
+      { pts: 100, tier: 'jr', q: "哪种黑白相间的鸟不怕寒冷，走起路来摇摇摆摆像穿小西装，不会飞却很会游泳？", opts: ["老鹰", "企鹅", "火烈鸟"], a: "🐧 企鹅！" },
+      { pts: 100, tier: 'jr', q: "猜谜语：身体白又胖，圆球叠成行，胡萝卜当鼻子，太阳出来就化光！", opts: ["北极熊", "小雪人", "棉花糖"], a: "⛄ 小雪人！" }
+    ],
+    // 第2行：200分（低年级 6-8岁）
+    [
+      { pts: 200, tier: 'jr', q: "小耶稣降生在伯利恒的夜晚，因为客店没有空房间了，他睡在什么里面当小床？", opts: ["皇宫大床", "马槽里", "小木船里"], a: "🌾 马槽里！" },
+      { pts: 200, tier: 'jr', q: "约拿掉进狂风大浪的大海里时，是什么大动物把他吞进肚子里三天三夜？", opts: ["大螃蟹", "一条大鱼", "大海龟"], a: "🐋 一条大鱼！" },
+      { pts: 200, tier: 'jr', q: "数一数：一只小蜘蛛一共有几条腿？", opts: ["6 条腿", "8 条腿", "10 条腿"], a: "🕷️ 8 条腿！（昆虫6条腿，蜘蛛8条腿哦）" },
+      { pts: 200, tier: 'jr', q: "脑筋急转弯：什么东西越洗越脏，不洗反而干干净净？", opts: ["白衣服", "水", "盘子"], a: "💧 水！（水洗完别的东西自己就变脏啦）" }
+    ],
+    // 第3行：300分（高年级 9-12岁）
+    [
+      { pts: 300, tier: 'sr', q: "耶稣降生的时候，天使最先向夜里在郊外工作的哪一群人报好消息？", opts: ["皇宫里的国王", "看守羊群的牧羊人", "海边的渔夫"], a: "🐑 在野地里看守羊群的牧羊人！" },
+      { pts: 300, tier: 'sr', q: "牧童大卫迎战巨人歌利亚之前，先从溪水里挑选了几颗光滑的石子放进袋子里？", opts: ["1 颗石子", "5 颗光滑石子", "12 颗石子"], a: "🪨 5 颗光滑石子（只用了 1 颗就打败巨人）！" },
+      { pts: 300, tier: 'sr', q: "科学判断题：天上飘下来的每一片天然雪花，全都是六个角（六边形）的吗？", opts: ["对！天然雪花都是六角形", "错！经常有八个角的"], a: "❄️ 对！水分子结冰结晶天然形成六角形。" },
+      { pts: 300, tier: 'sr', q: "什么东西有脸也有手，挂在教室墙上滴答滴答天天走，却一步也没离开原地？", opts: ["镜子", "时钟", "日历"], a: "🕒 时钟！" }
+    ],
+    // 第4行：400分（高年级 9-12岁）
+    [
+      { pts: 400, tier: 'sr', q: "东方博士献给小耶稣三样珍贵的礼物：黄金、乳香，还有第三样是什么？", opts: ["宝石", "没药", "珍珠"], a: "🎁 没药！（黄金、乳香、没药）" },
+      { pts: 400, tier: 'sr', q: "谁因为坚持向神祷告被坏人扔进了饥饿的狮子坑，神却派使者封住狮子的口保护了他？", opts: ["但以理", "参孙", "约书亚"], a: "🦁 但以理！" },
+      { pts: 400, tier: 'sr', q: "地球上有史以来体型最大的动物（比已知最大的恐龙还要重！）是什么海洋哺乳动物？", opts: ["大白鲨", "蓝鲸", "大王乌贼"], a: "🐋 蓝鲸！" },
+      { pts: 400, tier: 'sr', q: "【仔细听主持人念题！】有 5 个女儿：大毛、二毛、三毛、四毛，请问第 5 个女儿叫什么名字？", opts: ["五毛", "小美", "小毛"], a: "😄 小美！（主持人口述开头说了是“小美的爸爸”呀！）" }
+    ]
+  ];
+
+  function renderBoard() {
+    const grid = document.getElementById('jeopardyGrid');
+    let html = categories.map(c => `<div class="cat-header">${c}</div>`).join('');
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const key = `${r}-${c}`;
+        const item = questions[r][c];
+        const used = state.usedQuestions[key] ? 'used' : '';
+        const badge = item.tier === 'jr'
+          ? `<span class="badge-jr">低年级 6–8岁</span>`
+          : `<span class="badge-sr">高年级 9–12岁</span>`;
+        html += `
+          <div class="q-tile ${used}" onclick="openQuestion(${r}, ${c})">
+            <div class="pts">${item.pts}</div>
+            ${badge}
+          </div>
+        `;
+      }
+    }
+    grid.innerHTML = html;
+  }
+
+  function openQuestion(r, c) {
+    const key = `${r}-${c}`;
+    const item = questions[r][c];
+    state.usedQuestions[key] = true;
+    saveState();
+    renderBoard();
+
+    const tierLabel = item.tier === 'jr'
+      ? `<span class="badge-jr">低年级专场（请 6–8 岁小朋友回答！）— ${item.pts} 分</span>`
+      : `<span class="badge-sr">高年级 / 全队挑战 — ${item.pts} 分</span>`;
+    document.getElementById('modalMeta').innerHTML = `${categories[c]} &nbsp;•&nbsp; ${tierLabel}`;
+    document.getElementById('modalQuestion').textContent = item.q;
+    document.getElementById('modalHints').innerHTML = item.opts.map(o => `<div class="opt-pill">${o}</div>`).join('');
+    document.getElementById('modalHints').classList.remove('visible');
+    document.getElementById('modalAnswer').textContent = item.a;
+    document.getElementById('modalAnswer').classList.remove('visible');
+
+    document.getElementById('modalAwardRow').innerHTML =
+      `<span style="color:var(--muted);font-weight:700;">答对加 +${item.pts} 分并关闭：</span>` +
+      state.teams.map((t, i) => `<button class="award-chip" onclick="awardAndClose(${i}, ${item.pts})">${t.name}</button>`).join('');
+
+    document.getElementById('qModal').classList.add('open');
+  }
+  function showModalHints() {
+    document.getElementById('modalHints').classList.add('visible');
+  }
+  function showModalAnswer() {
+    document.getElementById('modalAnswer').classList.add('visible');
+    sfx.reveal();
+  }
+  function awardAndClose(teamIdx, pts) {
+    addScore(teamIdx, pts);
+    closeModal();
+  }
+  function closeModal() {
+    document.getElementById('qModal').classList.remove('open');
+  }
+
+  // --- 表情包猜猜乐（10题） ---
+  const emojis = [
+    { cat: "圣经故事（低年级也能猜！）", icons: "🚢 🌧️ 🦁 🦁 🌈", ans: "挪亚方舟" },
+    { cat: "经典圣诞歌曲（低年级也能猜！）", icons: "🔔 🔔 🔔 🛷 ❄️", ans: "Jingle Bells" },
+    { cat: "圣经故事", icons: "👦 🪨 ⚔️ 👹 💥", ans: "大卫打败巨人歌利亚" },
+    { cat: "经典圣诞歌曲 / 角色", icons: "🦌 🔴 👃 ✨", ans: "Rudolph the Red-Nosed Reindeer" },
+    { cat: "圣经故事", icons: "🌊 🚢 🐋 🙏 🏖️", ans: "约拿与大鱼" },
+    { cat: "圣诞圣经故事", icons: "🌟 🐪 🐪 🐪 🎁 👶", ans: "东方博士跟着星星朝拜小耶稣" },
+    { cat: "经典圣诞歌曲", icons: "🎄 🎁 🎶 🎆 🥳", ans: "We Wish You a Merry Christmas" },
+    { cat: "圣经故事", icons: "🦁 🦁 🙏 🕳️ 😇", ans: "但以理在狮子坑" },
+    { cat: "经典圣诞赞美诗", icons: "🤫 🌙 ⭐ 😴 👶", ans: "Silent Night（平安夜）" },
+    { cat: "圣经故事", icons: "🌊 ➗ 🚶‍♂️ 🚶‍♀️ 🏜️", ans: "摩西分红海" }
+  ];
+  let emojiIdx = 0;
+  function renderEmoji() {
+    const e = emojis[emojiIdx];
+    document.getElementById('emojiIndexLabel').textContent = `${emojiIdx + 1} / ${emojis.length}`;
+    document.getElementById('emojiCat').textContent = e.cat;
+    document.getElementById('emojiIcons').textContent = e.icons;
+    const ans = document.getElementById('emojiAnswer');
+    ans.textContent = e.ans;
+    ans.classList.remove('visible');
+  }
+  function revealEmoji() {
+    document.getElementById('emojiAnswer').classList.add('visible');
+    sfx.reveal();
+  }
+  function nextEmoji() {
+    emojiIdx = (emojiIdx + 1) % emojis.length;
+    renderEmoji();
+  }
+  function prevEmoji() {
+    emojiIdx = (emojiIdx - 1 + emojis.length) % emojis.length;
+    renderEmoji();
+  }
+
+  // --- 一分钟挑战赛 ---
+  const challenges = [
+    {
+      pill: "1. 叠杯金字塔",
+      title: "🏆 挑战一：伯利恒高塔（叠杯子）",
+      sub: "每组派 1 名低年级（6–8岁）+ 1 名高年级（9–12岁）上讲台桌！",
+      steps: [
+        "每组搭档分到 <strong>15 个塑料杯</strong>。",
+        "大小搭档分工合作，把杯子叠成 <strong>5-4-3-2-1 五层金字塔</strong>！",
+        "如果倒了可以立刻重搭！60秒结束时最高最稳（或最快完成）的小组赢 200 分！"
+      ]
+    },
+    {
+      pill: "2. 雪球投篮赛",
+      title: "❄️ 挑战二：雪球进雪橇（你投我接）",
+      sub: "低年级小投手 + 高年级捕手默契大配合！",
+      steps: [
+        "把废旧 A4 纸揉成软软安全的<strong>“纸雪球”</strong>！",
+        "<strong>低年级小朋友</strong>站在投掷线后负责扔纸雪球。",
+        "<strong>高年级大哥哥/大姐姐</strong>站在约 2 米外手拿大塑料杯/纸盒负责接！60秒接到最多者获胜！"
+      ]
+    },
+    {
+      pill: "3. 星光纸飞机",
+      title: "✈️ 挑战三：伯利恒之星纸飞机降落赛",
+      sub: "各桌 2 分钟折飞机 + 60 秒轮流发射！",
+      steps: [
+        "每组在自己桌上合作折出 <strong>2 架纸飞机</strong>，画上本组星星标志！",
+        "小飞行员站在起飞线后，瞄准地面（或白板）贴好的<strong>“星星靶心”</strong>发射。",
+        "距离星星靶心最近的前两名赢得高分！"
+      ]
+    },
+    {
+      pill: "4. 暴风吹杯赛",
+      title: "🌬️ 挑战四：暴风雪扇杯过线",
+      sub: "不动手纯靠风力推动杯子！",
+      steps: [
+        "把空塑料杯横放在讲台桌起点线上。",
+        "用一张 A4 纸折成<strong>小纸扇</strong>（手和纸扇绝对不能碰到杯子！）。",
+        "两人轮流扇风，把杯子吹过桌面终点胶带且不掉下桌子即挑战成功！"
+      ]
+    }
+  ];
+  let chIdx = 0;
+  function renderChallenge(idx) {
+    chIdx = idx;
+    const ch = challenges[idx];
+    document.getElementById('challengePills').innerHTML = challenges.map((c, i) =>
+      `<button class="ch-pill ${i === idx ? 'active' : ''}" onclick="renderChallenge(${i})">${c.pill}</button>`
+    ).join('');
+    document.getElementById('chTitle').textContent = ch.title;
+    document.getElementById('chSub').textContent = ch.sub;
+    document.getElementById('chSteps').innerHTML = ch.steps.map(s => `<div class="ch-step">${s}</div>`).join('');
+    resetTimer('ch', 60);
+  }
+
+  // --- 倒计时器 ---
+  const timers = {
+    ch: { sec: 60, interval: null, el: 'chClock' },
+    draw: { sec: 60, interval: null, el: 'drawClock' }
+  };
+  function updateClockUI(key) {
+    const t = timers[key];
+    const el = document.getElementById(t.el);
+    el.textContent = t.sec;
+    el.classList.toggle('urgent', t.sec <= 10 && t.sec > 0);
+  }
+  function startTimer(key, startVal) {
+    const t = timers[key];
+    if (t.interval) clearInterval(t.interval);
+    if (t.sec <= 0 || startVal !== t.lastSet) {
+      t.sec = startVal;
+      t.lastSet = startVal;
+    }
+    updateClockUI(key);
+    t.interval = setInterval(() => {
+      t.sec--;
+      updateClockUI(key);
+      if (t.sec <= 10 && t.sec > 0) sfx.tick();
+      if (t.sec <= 0) {
+        clearInterval(t.interval);
+        t.interval = null;
+        sfx.buzzer();
+      }
+    }, 1000);
+  }
+  function pauseTimer(key) {
+    if (timers[key].interval) {
+      clearInterval(timers[key].interval);
+      timers[key].interval = null;
+    }
+  }
+  function resetTimer(key, val) {
+    pauseTimer(key);
+    timers[key].sec = val;
+    timers[key].lastSet = val;
+    updateClockUI(key);
+  }
+
+  // --- 你画我猜备用随机词库 ---
+  const jrWords = ["🎄 圣诞树", "⛄ 堆雪人", "🦁 大狮子", "🎁 拆大礼物", "🐧 企鹅走路", "🎸 弹吉他", "🐪 骑骆驼", "🍪 吃饼干", "🌈 大彩虹", "👶 马槽里的小宝宝"];
+  const srWords = ["🧊 在冰上滑倒", "🐳 约拿在大鱼肚子里", "🪨 大卫甩石子打巨人", "🎁 给乱动的小狗包礼物", "🦌 被圣诞彩灯缠住", "🚢 袋鼠跳上挪亚方舟", "🎺 天使吹号角", "☕ 喝到太烫的热可可"];
+  function generateBackupWord(tier) {
+    const list = tier === 'jr' ? jrWords : srWords;
+    const pick = list[Math.floor(Math.random() * list.length)];
+    document.getElementById('backupWordSpot').textContent = pick;
+  }
+  function hideBackupWord() {
+    document.getElementById('backupWordSpot').textContent = '';
+  }
+
+  // --- 控场叮咚定身铃 ---
+  function triggerFreeze() {
+    document.getElementById('freezeOverlay').classList.add('open');
+    sfx.chime();
+  }
+  function closeFreeze() {
+    document.getElementById('freezeOverlay').classList.remove('open');
+  }
+
+  // --- 终极颁奖台 ---
+  const spiritAwards = [
+    "🏆 星光总冠军奖",
+    "💜 最佳友爱互助奖",
+    "⚡ 活力全开先锋奖",
+    "🌟 奇思妙想创意奖"
+  ];
+  function renderFinale() {
+    const sorted = state.teams.map((t, idx) => ({ ...t, idx })).sort((a, b) => b.score - a.score);
+    const medals = ["🥇", "🥈", "🥉", "🌟"];
+    document.getElementById('podiumGrid').innerHTML = sorted.map((t, rank) => `
+      <div class="podium-card">
+        <div class="podium-rank">${medals[rank]}</div>
+        <h3 style="font-size:1.45rem; margin:8px 0;">${t.name}</h3>
+        <div style="font-size:2.6rem; font-weight:900; color:var(--gold-bright);">${t.score} 分</div>
+        <div class="spirit-badge">${spiritAwards[rank]}</div>
+      </div>
+    `).join('');
+  }
+  function celebrateFinale() {
+    sfx.fanfare();
+    renderFinale();
+  }
+
+  function resetAll() {
+    if (!confirm('确定要将所有队伍分数和已答题目全部重置为零吗？')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = JSON.parse(JSON.stringify(defaultState));
+    renderScoreboard();
+    renderBoard();
+    renderEmoji();
+  }
+
+  // 键盘快捷键
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key.toLowerCase() === 'b') triggerFreeze();
+    if (e.key === 'Escape') { closeModal(); closeFreeze(); }
+  });
+
+  // 初始化
+  renderScoreboard();
+  renderBoard();
+  renderEmoji();
+  renderChallenge(0);
+</script>
+</body>
+</html>
